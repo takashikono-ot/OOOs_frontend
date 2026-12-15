@@ -140,7 +140,6 @@ function result(data,r,date=new Date().toLocaleDateString("sv-SE")){
  const [title,statement,prompt]=rankInfo[rank-1];
  show(3,`<h1>OOOsの結果</h1>
  <div class="score">合計得点<br><strong>${total}</strong> / 150 <div class="three">${scores.map((v,k)=>`<div><span class="domain ${domains[k]}">${domains[k]}</span><br><b>`+v+'</b> / '+(k===2?54:48)+'</div>').join('')}</div></div>
- ${saveArea}
  <a href="#ideas" onclick="event.preventDefault();document.getElementById('ideas').scrollIntoView()" class="resultNext">オーズくんの提案を見る<span>↓</span></a><h2>推定潜在ランク（参考）</h2><div class="rankhead"><b class="rank">Rank ${rank}</b><span>所属確率 <b>${(probs[rank-1]*100).toFixed(1)}%</b></span></div>
  <b class="leadtitle">${title}</b><p id="statement">${statement}</p>
  
@@ -153,7 +152,7 @@ function result(data,r,date=new Date().toLocaleDateString("sv-SE")){
  <details><summary>あなたの回答一覧（25項目）</summary>${questions.map(([id,cat,txt])=>`<div class="answer"><b>項目${id}　<span class="${cat}">${cat}</span>　${data[id]}点</b><br>${txt}</div>`).join('')}</details>
 
  ${saveArea}
- <nav><button class="primary" onclick="location.href='https://ooos-toppage.netlify.app/'">トップへ戻る</button></nav>`)
+ <div style="text-align:center"><a href="https://ooos-toppage.netlify.app/" style="display:inline-block;padding:12px;color:#415e7b;font-size:15px;text-underline-offset:4px">トップページに戻る</a></div>`)
  prepareReport(data,r,scores,total,date);
 }
 

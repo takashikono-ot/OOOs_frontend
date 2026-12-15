@@ -77,3 +77,19 @@ body:has(dialog[open]){overflow:hidden}
 #reading{font-size:clamp(17px,4.9vw,21px)}
 @media(max-width:600px){#sticky .line .link:nth-of-type(2){grid-column:1;grid-row:2;justify-self:start}#sticky .line .link:nth-of-type(3){grid-column:2/4;grid-row:2;justify-self:end}#sticky .line{row-gap:0}.talk img{width:86px}.helpBtn{font-size:15px}.key span{font-size:13px}}
 @media(max-width:359px){.talk img{width:67px}.key span{font-size:12px}#reading{font-size:16px}}
+
+.OCP{color:#163f85}.OFP{color:#1c62b3}.OBP{color:#0578a6}
+.three .domain{display:inline-block;background:white;padding:1px 9px;border-radius:5px;font-weight:700;margin-bottom:4px}
+svg[viewBox="0 0 350 220"] text:nth-child(1){fill:#163f85}
+svg[viewBox="0 0 350 220"] text:nth-child(2){fill:#1c62b3}
+svg[viewBox="0 0 350 220"] text:nth-child(3){fill:#0578a6}
+.saveArea{text-align:center;margin:16px auto}
+.saveArea button{width:min(100%,360px)}
+.saveArea small{display:block;color:#415e7b;margin-top:6px;font-size:13px}
+#paper{position:fixed;left:-10000px;top:0;visibility:hidden;width:210mm}
+@media print{
+ @page{size:A4 portrait;margin:0}
+ body:has(#paper){margin:0;padding:0;background:white;min-width:0}
+ body:has(#paper)>:not(#paper){display:none!important}
+ #paper{position:static;visibility:visible;display:block}
+}

@@ -67,7 +67,7 @@ function getTips(data){
 function reflection(data){
  const {chosen,more,equal}=getTips(data);
  const message=equal?'今回はすべて同じ点数でした。各領域から一つずつ、実践のヒントを紹介します。':chosen[0].value>=5?'すべての項目で5点以上でした。今の実践を具体的に振り返るためのヒントを三つ選びました。':'今回の回答の中で、点数が低めだった3項目を選びました。';
- const card=({id,cat,text,value})=>`<article class="tip" data-item="${id}"><div class="tiphead"><img src="${icons[cat]}" alt=""><b>項目 ${id}　${cat}</b><span>${value}点　${legend[value-1][0]}</span></div>
+ const card=({id,cat,text,value})=>`<article class="tip" data-item="${id}"><div class="tiphead"><img src="${icons[cat]}" alt=""><b>項目 ${id}　<span class="${cat}">${cat}</span></b><span>${value}点　${legend[value-1][0]}</span></div>
  <p class="stemtext">${text}</p><p class="tiptext">${tips[id]}</p></article>`;
  return `<div id="ideas"><h2>オーズくんからの提案</h2>
  <div class="talk"><img src="oz.png" alt="オーズくん"><div>${message}<br>最近の支援を一つ思い浮かべて、気になるところから振り返ってみませんか？</div></div>
@@ -133,13 +133,14 @@ function radar(scores){
  return `<svg viewBox="0 0 350 220" aria-hidden="true">${[.2,.4,.6,.8,1].map(n=>`<polygon points="${poly([n,n,n])}" stroke="#d4e4f3" fill="none"/>`).join('')}${scores.map((v,k)=>'<polyline points="175,133 '+coord(k,102)+'" stroke="#d4e4f3"/>').join('')}<polygon points="${poly(scores)}" fill="#418dd942" stroke="#235fae" stroke-width="2.5"/>${scores.map((v,k)=>`<circle cx="${coord(k,v*102).split(',')[0]}" cy="${coord(k,v*102).split(',')[1]}" r="4" fill="#205fab"/>`).join('')}<g font-size="14" fill="#173f73" text-anchor="middle"><text x="175" y="20">OCP（作業中心）</text><text x="280" y="209">OFP（作業焦点）</text><text x="70" y="209">OBP（作業基盤）</text></g></svg>`
 }
 const rankInfo=[["作業の視点への気づき", "クライエントの課題を，心身機能だけでなく作業との関連から捉えることについて，自己認識が見られ始める", "今日の練習は、その人のどんな作業につながっていましたか？"], ["作業の意味・作業に関する課題を捉える", "作業の意味や価値，作業に影響する要因の理解・把握について，自己認識が高まり始める", "その作業が大切な理由を、本人の言葉や様子からどう捉えましたか？"], ["作業を評価・目標・計画に結びつける", "クライエントにとって意味のある作業を特定し，作業に関する評価，目標設定，介入計画に結びつけることについて，自己認識が高まり始める", "本人の希望が、どの評価や目標、介入計画に表れていますか？"], ["OCP/OFP/OBPを統合して支援を展開する", "作業の意味，生活史，社会的背景，環境要因，実際の作業遂行を踏まえた支援や，状況に応じたリーズニングの活用など，OCP/OFP/OBPを統合した実践について，比較的高い自己認識を示す", "状況に合わせて支援を選び直した理由を、後輩にどう伝えますか？"]];
-function result(data,r){
+function result(data,r,date=new Date().toLocaleDateString("sv-SE")){
  const scores=['OCP','OFP','OBP'].map(c=>questions.reduce((s,[id,cat])=>s+(cat===c?data[id]:0),0));
  const total=scores.reduce((a,b)=>a+b);
  const rank=r.latent_rank,probs=r.rank_membership;
  const [title,statement,prompt]=rankInfo[rank-1];
  show(3,`<h1>OOOsの結果</h1>
- <div class="score">合計得点<br><strong>${total}</strong> / 150 <div class="three">${scores.map((v,k)=>'<div>'+['OCP','OFP','OBP'][k]+'<br><b>'+v+'</b> / '+(k===2?54:48)+'</div>').join('')}</div></div>
+ <div class="score">合計得点<br><strong>${total}</strong> / 150 <div class="three">${scores.map((v,k)=>`<div><span class="domain ${domains[k]}">${domains[k]}</span><br><b>`+v+'</b> / '+(k===2?54:48)+'</div>').join('')}</div></div>
+ ${saveArea}
  <a href="#ideas" onclick="event.preventDefault();document.getElementById('ideas').scrollIntoView()" class="resultNext">オーズくんの提案を見る<span>↓</span></a><h2>推定潜在ランク（参考）</h2><div class="rankhead"><b class="rank">Rank ${rank}</b><span>所属確率 <b>${(probs[rank-1]*100).toFixed(1)}%</b></span></div>
  <b class="leadtitle">${title}</b><p id="statement">${statement}</p>
  
@@ -149,9 +150,11 @@ function result(data,r){
  ${probs.map((v,k)=>`<div class="bar ${rank===k+1?'top':''}"><span>Rank ${k+1}</span><div class="track"><i style="width:${v*100}%"></i></div><b>${(v*100).toFixed(1)}%</b></div>`).join('')}
  <p class="sub">割合は各ランクへの推定所属確率です。達成率や正答率を示すものではありません。合否や能力の判定には使わず、振り返りの手がかりとしてください。</p>${reflection(data)}
  <h2>領域別の得点</h2>${radar(scores.map((v,k)=>v/(k===2?54:48)))}
- <details><summary>あなたの回答一覧（25項目）</summary>${questions.map(([id,cat,txt])=>`<div class="answer"><b>項目${id}　${cat}　${data[id]}点</b><br>${txt}</div>`).join('')}</details>
+ <details><summary>あなたの回答一覧（25項目）</summary>${questions.map(([id,cat,txt])=>`<div class="answer"><b>項目${id}　<span class="${cat}">${cat}</span>　${data[id]}点</b><br>${txt}</div>`).join('')}</details>
 
+ ${saveArea}
  <nav><button class="primary" onclick="location.href='https://ooos-toppage.netlify.app/'">トップへ戻る</button></nav>`)
+ prepareReport(data,r,scores,total,date);
 }
 
 let questionStartedAt, sending=false;
@@ -260,7 +263,7 @@ async function submitAnswers(){
 
     }
     try{
-      sessionStorage.setItem('ooo_result',JSON.stringify(payload));
+      sessionStorage.setItem('ooo_result',JSON.stringify({...payload,localDate:new Date().toLocaleDateString('sv-SE')}));
       location.replace('result.html');
     }catch{
       result(answers,latentRankResult);
@@ -276,10 +279,75 @@ async function loadResult(){
    const stored=JSON.parse(sessionStorage.getItem('ooo_result'));
    const data=Object.fromEntries(items.map(([id])=>[id,Number(stored.responses['q'+id])]));
    if(!Object.values(data).every(v=>Number.isInteger(v)&&v>=1&&v<=6)) throw Error();
-   result(data,await OOOS_LRT.estimate(stored.responses));
+   result(data,await OOOS_LRT.estimate(stored.responses),stored.localDate);
  }catch{
    show(3,'<h1>結果を表示できません</h1><p>同じタブで再読み込みしてください。回答がない場合は、チェックを開始してください。</p><a href="index.html">OOOs チェックへ</a>')
  }
 }
+
+const domains=['OCP','OFP','OBP'];
+const saveArea=`<div class="saveArea"><button class="primary" type="button" onclick="saveReport()">↓　結果をPDFで保存</button>
+<small>印刷画面で「PDFに保存」を選択してください。<br>iPhoneでは印刷プレビューを広げ、共有から「ファイルに保存」を選びます。</small></div>`;
+let reportReady;
+function prepareReport(values,r,scores,total,date){
+ const k=r.latent_rank,info=rankInfo[k-1],cats=domains;
+ const iso=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)?date:new Date().toLocaleDateString('sv-SE');
+ const day=iso.replace('-','年').replace('-','月')+'日';
+ document.title='OOOs_自己評価結果_'+iso;
+ document.getElementById('paper')?.remove();
+ const paper=document.createElement('div');
+ paper.id='paper';
+ paper.setAttribute('aria-hidden','true');
+ document.body.append(paper);
+ const root=paper.attachShadow({mode:'open'});
+const pageTop=(n,title)=>`<section><header><div><img src="logo.webp">日本語版　／　25項目</div><b>自己評価記録</b></header><div class=head><h1>${title}</h1><div>実施日　${day}</div></div><footer><span>OOOs　作業中心・作業焦点・作業基盤実践自己評価尺度</span><b>0${n}　/　02</b></footer>`;
+root.innerHTML=`<style>*{box-sizing:border-box}:host{margin:0;color:#17365b;font:500 14px/1.55 "Zen Maru Gothic",sans-serif}section{height:296.8mm;width:210mm;padding:12mm 14mm;position:relative;break-after:page}section:last-child{break-after:auto}
+header,footer,.row,.bar,.note,.head{display:flex;align-items:center}header,footer,.row{justify-content:space-between}
+header,footer,.muted{font-size:12px;color:#426384}header img{width:84px;vertical-align:middle;margin-right:18px}h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:1px}h2{font-size:19px}h1,h2{color:#143969}b,strong{color:#1559a8}
+.head{margin:14px 0;justify-content:space-between;border-image:linear-gradient(90deg,#164caa,#79cfff) 1;border-bottom:4px solid;padding-bottom:10px}
+footer{position:absolute;bottom:9mm;left:14mm;right:14mm;border-top:1px solid #bdd6ed;padding-top:8px}
+.summary{display:grid;grid-template-columns:1fr 275px;gap:24px;align-items:center}
+.summary .row{border-bottom:1px solid #d5e4f1;padding:4px 0;font-size:15px}strong{font-size:33px;line-height:1.15}svg{width:100%;display:block}
+.box{margin:18px 0;padding:15px 19px;background:#eff7ff;border-radius:13px}
+.box h2{margin:4px 0 6px;font-size:20px}.box h2 b{margin-right:18px;font-size:25px}.bars{margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:5px 25px}.bar{font-size:13px;gap:10px}.track{flex:1;background:#d8e6f3;border-radius:8px}.track i{display:block;height:9px;border-radius:8px;background:#83aed7}.bar span{width:54px;text-align:right}
+.note{gap:16px}.note img{width:74px}.note div{background:#e5f3ff;border-radius:14px;padding:10px 16px;position:relative;flex:1}.note div:before{content:"";position:absolute;left:-10px;top:32px;border-right:12px solid #e5f3ff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.tip{display:grid;grid-template-columns:125px 1fr;gap:9px;padding:9px 0;border-bottom:1px solid #d6e2ef}.tip b{font-size:13px}.tip p{font-size:13px;color:#476383}.tip strong{font-size:14px;line-height:1.6}
+.write{margin-top:18px}.rule{height:32px;border-bottom:1px solid #9bbbd7}
+table{border-collapse:collapse;width:100%;font-size:12.6px;line-height:1.35}td,th{padding:3.6px 4px;text-align:left;border-bottom:1px solid #d5e4f1}th{background:#eaf4ff;color:#174987}td:first-child,td:nth-child(2),td:last-child,th:not(:nth-child(3)){text-align:center}td:last-child{font-weight:bold;color:#174987;font-size:15px}td:first-child{color:#546d88}td:nth-child(2){font-weight:bold}.OCP{color:#163f85}.OFP{color:#1c62b3}.OBP{color:#0578a6}.legend{display:flex;justify-content:space-between;font-size:12px;margin:10px 0}svg text:nth-child(1){fill:#163f85}svg text:nth-child(2){fill:#1c62b3}svg text:nth-child(3){fill:#0578a6} section{print-color-adjust:exact;-webkit-print-color-adjust:exact}.inner{transform-origin:top left}</style>`+pageTop(1,'自己評価の結果')+`
+<div class=summary><div><div class=row><h2>合計得点（粗点）</h2><div><strong>${total}</strong> / 150 点</div></div>
+${cats.map((c,i)=>`<div class=row><span><b class="${c}">${c}</b>　${['作業中心','作業焦点','作業基盤'][i]}</span><span><b>${scores[i]}</b> / ${i===2?54:48} 点</span></div>`).join('')}</div><div>${radar(scores.map((v,i)=>v/(i===2?54:48)))}<center class=muted>各領域の満点に対する得点の割合</center></div></div>
+<div class=box><div class=row><b>推定潜在ランク</b><b>所属確率　${(100*r.rank_membership[k-1]).toFixed(1)}%</b></div><h2><b>Rank ${k}</b>${info[0]}</h2>${info[1].replaceAll('，','、')}。
+<div class=bars>${r.rank_membership.map((v,i)=>`<div class=bar>Rank ${i+1}<div class=track><i style="width:${v*100}%;${i+1===k?'background:#1458aa':''}"></i></div><span>${(100*v).toFixed(1)}%</span></div>`).join('')}</div>
+<div class=muted>25項目の回答の組み合わせから、所属確率が最も高いランクを示しています。割合は達成率や正答率を示すものではありません。実践を振り返る手がかりとしてご活用ください。</div></div>
+<div class=note><img src="oz.png"><div><h2>オーズくんからの提案</h2>最近の支援を一つ思い浮かべて、気になる項目から振り返ってみませんか？</div></div>
+${getTips(values).chosen.map(t=>`<div class=tip><b>項目 ${t.id}　<span class="${t.cat}">${t.cat}</span>　${t.value}点</b><div><p>${t.text}</p><strong>${tips[t.id]}</strong></div></div>`).join('')}
+<h2 class=write>次の実践で試してみたいこと</h2><div class=rule></div><div class=rule></div><div class=rule></div></section>`
++pageTop(2,'25項目の回答一覧')+`<div class=legend>${legend.map(([l],i)=>`<span><b>${i+1}</b> ${l}</span>`).join('')}</div>
+<table><thead><tr><th width=36>番号</th><th width=50>領域</th><th>自己評価項目</th><th width=46>得点</th></tr></thead><tbody>${questions.map(([id,c,t])=>`<tr><td>${id}</td><td class="${c}">${c}</td><td>${t}</td><td>${values[id]}</td></tr>`).join('')}</tbody></table></section>`
+ // Fit longer Can-Do statements and tips without cutting off the writing space.
+ const panels=[...root.querySelectorAll('section')].map(section=>{
+   const inner=document.createElement('div');
+   inner.className='inner';
+   const footer=section.querySelector('footer');
+   inner.append(...[...section.children].filter(el=>el!==footer));
+   section.prepend(inner);
+   return {inner,footer};
+ });
+ function fit(){
+   for(const {inner,footer} of panels){
+     const h=footer.getBoundingClientRect().top-inner.getBoundingClientRect().top-12;
+     inner.style.transform='scale('+Math.min(1,h/inner.offsetHeight)+')';
+     inner.style.transformOrigin='top center';
+   }
+ }
+ paper.offsetHeight;
+ reportReady=Promise.all([document.fonts.ready,...[...root.images||root.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}))]).then(fit);
+ window.onbeforeprint=fit;
+}
+async function saveReport(){
+ await reportReady;
+ window.print();
+}
+
 if(location.pathname.endsWith('/result.html')) loadResult();
 else start();
